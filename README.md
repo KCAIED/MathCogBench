@@ -71,58 +71,25 @@ All scripts share the same conventions:
 
 **`Knowledge_Tagging.py`** — three-stage structured annotation of a question, one model call per stage with no shared context:
 
-1. Select the relevant knowledge-point nodes from all 39 nodes.
-2. Select cognitive relations (triples) whose endpoints are both in the selected node set.
-3. Select the learning performance indicators (`edge_id`) attached to the selected relations.
-
-- A stage with a single candidate is auto-selected without calling the model.
-- Repeated invalid selections fall back to a deterministic random pick (marked in the output).
-- Results record each stage's selection, latency and token usage; a triple index (`triple_index.json`) is exported alongside the results.
 - Typical use: `python Knowledge_Tagging.py --dry-run` to check retrieval and prompts, then `python Knowledge_Tagging.py --workers 8` for a full run.
 
 ### Task 2 — Problem_Solving
 
 **`Problem_Solving.py`** — given a question, produce a full solution as plain text in one call.
-
-- Two hint settings: `none` (question only) and `given` (question plus the annotated knowledge subgraph; leaks information and is for comparison only).
-- Output includes the generated solution and the reference text (annotation `reasoning_steps` + `result`).
-
 **`Problem_Solving_Evaluation.py`** — evaluate generated solutions.
 
-- Automatic metrics: ROUGE-1/2/L and BLEU-4 against the reference text.
-- LLM judge subtasks: correctness pass/fail, cognitive-structure score (0/1/2), and pairwise comparison between the original reference and the generated solution (A/B position randomized).
-- Empty or too-short outputs stay in the denominator and are scored as failures.
-- Outputs per-item results, a summary JSON and an errors file under `results/`.
-
-Typical flow: `python Problem_Solving.py --workers 8` then `python Problem_Solving_Evaluation.py`.
+- Typical use: `python Problem_Solving.py --workers 8` then `python Problem_Solving_Evaluation.py`.
 
 ### Task 3 — Error Detection
 
 **`Error_Detection_Generate.py`** — build student error samples for the detection task.
-
-- Enumerates `(question, edge, error type)` combinations, where the error type is one of recall failure, conceptual gap, procedural error, transfer deficit.
-- Applies conservative rule filtering and class balancing (equal counts per type, every edge covered).
-- Two-stage generation: design the concrete error at the given step (teacher view), then write the student self-report (student view), with quality checks and evidence alignment.
-- Outputs `student.jsonl` (with a `plan.jsonl` enumeration audit file; failures in `student.errors.jsonl`).
-
 **`Error_Detection.py`** — diagnose student samples.
 
-- Stage 1 locates the earliest erroneous relation; stage 2 classifies its error type (chained on stage 1's selection).
-- Outputs per-sample records and prints localization accuracy, type accuracy, conditional accuracy, per-type breakdown and a confusion matrix.
-
-Typical flow: `python Error_Detection_Generate.py --dry-run`, then generate samples, then `python Error_Detection.py`.
+- Typical use: `python Error_Detection_Generate.py --dry-run`, then generate samples, then `python Error_Detection.py`.
 
 ### Task 4 — Question Generation
 
 **`Question_Generation.py`** — reverse task: given an annotation, generate a new question stem in one call.
-
-- Three information scopes: `nodes` (knowledge points only), `relations` (knowledge points + relations), `subgraph` (full subgraph with indicators).
-- Output is a plain-text stem with dataset-style `$$...$$` LaTeX; the original question and annotation summary are stored alongside for comparison.
-
 **`Question_Generation_Evaluation.py`** — evaluate generated questions.
 
-- Automatic metrics: ROUGE-1/2/L and BLEU-4 against the original question.
-- LLM judge subtasks: quality review (pass/fail) and pairwise comparison between the original and generated question (A/B position randomized).
-- Outputs per-item results, a summary JSON and an errors file under `results/`.
-
-Typical flow: `python Question_Generation.py --scope subgraph --workers 8` then `python Question_Generation_Evaluation.py`.
+- Typical use: `python Question_Generation.py --scope subgraph --workers 8` then `python Question_Generation_Evaluation.py`.
