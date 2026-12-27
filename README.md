@@ -53,8 +53,8 @@ Question_Generation_Evaluation.py  Task 4: generated-question evaluation
 
 - Nodes: 39 junior-high math knowledge points with 12-char codes `P2-MAK` + 6 digits (domain / topic / index), e.g. `P2-MAK010101` = 有理数.
 - Records in `KG/P2-MA.json`: `{"head": [name, code], "relation": [type, indicator_text], "tail": [name, code], "indicator": "A1-1"}`.
-- 10 relation types: 自相关 (640, self-loop), 应用实践 (75), 推理论证 (21), 建模构建 (19, undirected), 整体与部分 (16), 比较对比 (15, undirected), 扩展延伸 (10), 转化迁移 (8), 实例化 (6), 等价表述 (5).
-- `edge_id` (0-814) is not stored in `P2-MA.json`; it is derived in record order by deduplicating on `(head_code, tail_code, relation, indicator_text.strip())`, with endpoints sorted ascending for undirected types (`比较对比`, `建模构建`). 817 records collapse to 815 edges (`edge_id` 135 and 734 each merge two records).
+- 10 relation types.
+- `edge_id` (0-814) is not stored in `P2-MA.json`; it is derived in record order by deduplicating on `(head_code, tail_code, relation, indicator_text.strip())`.
 - Every `edge_id` in `dataset/` refers to the corresponding edge in the KG.
 
 ## Tasks and scripts
